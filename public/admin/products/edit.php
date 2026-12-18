@@ -263,6 +263,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
         </div>
     <?php endif; ?>
 
+    <!-- FORM CHÍNH: CẬP NHẬT THÔNG TIN SẢN PHẨM & UPLOAD ẢNH MỚI -->
     <form method="POST" action="" enctype="multipart/form-data">
 
         <div class="row">
@@ -368,63 +369,64 @@ require_once '/var/www/src/includes/admin/navbar.php';
                 </div>
             </div>
 
-            <!-- QUẢN LÝ ẢNH SẢN PHẨM -->
+            <!-- Upload ảnh mới (giữ trong form chính để gửi kèm khi lưu) -->
             <div class="col-12 mb-3">
-                <hr>
-                <h5>Quản lý hình ảnh</h5>
-
-                <!-- Upload ảnh mới -->
-                <div class="mb-3">
-                    <label class="form-label">Thêm ảnh mới (JPG, PNG, WEBP):</label>
-                    <input type="file" name="product_images[]" class="form-control" multiple accept="image/jpeg,image/png,image/webp">
-                </div>
-
-                <!-- Danh sách ảnh hiện tại -->
-                <div class="row g-3">
-                    <?php if ($productImages->num_rows > 0): ?>
-                        <?php while ($img = $productImages->fetch_assoc()): ?>
-                            <div class="col-md-3">
-                                <div class="card h-100 <?= $img['IsPrimary'] ? 'border-primary' : '' ?>">
-                                    <img src="/uploads/products/<?= htmlspecialchars($img['ImageFile']) ?>" class="card-img-top" style="height: 150px; object-fit: cover;" alt="Product Image">
-                                    <div class="card-body p-2 text-center">
-                                        <p class="card-text mb-1 small text-muted">Thứ tự: <?= $img['SortOrder'] ?></p>
-
-                                        <?php if ($img['IsPrimary']): ?>
-                                            <span class="badge bg-primary mb-2">Ảnh chính</span>
-                                        <?php else: ?>
-                                            <form method="POST" action="" class="d-inline">
-                                                <input type="hidden" name="action" value="set_primary">
-                                                <input type="hidden" name="image_id" value="<?= $img['ProductImageID'] ?>">
-                                                <button type="submit" class="btn btn-sm btn-outline-primary mb-2">Đặt làm ảnh chính</button>
-                                            </form>
-                                        <?php endif; ?>
-
-                                        <div>
-                                            <form method="POST" action="" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa ảnh này?');">
-                                                <input type="hidden" name="action" value="delete_image">
-                                                <input type="hidden" name="image_id" value="<?= $img['ProductImageID'] ?>">
-                                                <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
-                                            </form>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        <?php endwhile; ?>
-                    <?php else: ?>
-                        <div class="col-12">
-                            <p class="text-muted">Chưa có ảnh nào cho sản phẩm này.</p>
-                        </div>
-                    <?php endif; ?>
-                </div>
+                <label class="form-label">Thêm ảnh mới (JPG, PNG, WEBP):</label>
+                <input type="file" name="product_images[]" class="form-control" multiple accept="image/jpeg,image/png,image/webp">
             </div>
 
         </div>
 
-        <div class="mt-3">
+        <div class="mt-2">
             <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
         </div>
 
     </form>
+
+    <!-- QUẢN LÝ ẢNH SẢN PHẨM (tách hẳn ra ngoài form chính) -->
+    <div class="row mt-4">
+        <div class="col-12 mb-3">
+            <hr>
+            <h5>Quản lý hình ảnh</h5>
+
+            <div class="row g-3 mt-1">
+                <?php if ($productImages->num_rows > 0): ?>
+                    <?php while ($img = $productImages->fetch_assoc()): ?>
+                        <div class="col-md-3">
+                            <div class="card h-100 <?= $img['IsPrimary'] ? 'border-primary' : '' ?>">
+                                <img src="/uploads/products/<?= htmlspecialchars($img['ImageFile']) ?>" class="card-img-top" style="height: 150px; object-fit: cover;" alt="Product Image">
+                                <div class="card-body p-2 text-center">
+                                    <p class="card-text mb-1 small text-muted">Thứ tự: <?= $img['SortOrder'] ?></p>
+
+                                    <?php if ($img['IsPrimary']): ?>
+                                        <span class="badge bg-primary mb-2">Ảnh chính</span>
+                                    <?php else: ?>
+                                        <form method="POST" action="" class="d-inline">
+                                            <input type="hidden" name="action" value="set_primary">
+                                            <input type="hidden" name="image_id" value="<?= $img['ProductImageID'] ?>">
+                                            <button type="submit" class="btn btn-sm btn-outline-primary mb-2">Đặt làm ảnh chính</button>
+                                        </form>
+                                    <?php endif; ?>
+
+                                    <div>
+                                        <form method="POST" action="" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa ảnh này?');">
+                                            <input type="hidden" name="action" value="delete_image">
+                                            <input type="hidden" name="image_id" value="<?= $img['ProductImageID'] ?>">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Xóa</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <?php endwhile; ?>
+                <?php else: ?>
+                    <div class="col-12">
+                        <p class="text-muted">Chưa có ảnh nào cho sản phẩm này.</p>
+                    </div>
+                <?php endif; ?>
+            </div>
+        </div>
+    </div>
 
 </div>
 
