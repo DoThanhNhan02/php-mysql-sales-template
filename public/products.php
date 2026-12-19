@@ -2,7 +2,128 @@
 
 require_once '/var/www/src/config/database.php';
 
-$sql = "
+$sqlCategories = "
+    SELECT
+        CategoryID,
+        CategoryName
+    FROM categories
+    ORDER BY CategoryName
+";
+
+$categoryResult = $conn->query($sqlCategories);
+
+$categories = [];
+
+if ($categoryResult instanceof mysqli_result) {
+    while ($category = $categoryResult->fetch_assoc()) {
+        $categories[] = $category;
+    }
+
+    $categoryResult->free();
+}
+
+$categoryID = isset($_GET['category'])
+    ? (int) $_GET['category']
+    : 0;
+
+if ($categoryID < 0) {
+    $categoryID = 0;
+}
+
+$keyword = isset($_GET['keyword'])
+    ? trim($_GET['keyword'])
+    : '';
+
+$itemsPerPage = 6;
+
+$page = isset($_GET['page'])
+    ? (int) $_GET['page']
+    : 1;
+
+if ($page < 1) {
+    $page = 1;
+}
+
+$searchKeyword = '%' . $keyword . '%';
+
+$sqlWhere = "
+    FROM
+        products p,
+        categories c
+    WHERE
+        p.CategoryID = c.CategoryID
+        AND p.IsActive = 1
+";
+
+if ($categoryID > 0) {
+    $sqlWhere .= "
+        AND p.CategoryID = ?
+    ";
+}
+
+if ($keyword !== '') {
+    $sqlWhere .= "
+        AND (
+            p.ProductName LIKE ?
+            OR p.ProductCode LIKE ?
+        )
+    ";
+}
+
+$sqlCount = "
+    SELECT
+        COUNT(*) AS TotalProducts
+" . $sqlWhere;
+
+$stmtCount = $conn->prepare($sqlCount);
+
+if ($categoryID > 0 && $keyword !== '') {
+    $stmtCount->bind_param(
+        'iss',
+        $categoryID,
+        $searchKeyword,
+        $searchKeyword
+    );
+} elseif ($categoryID > 0) {
+    $stmtCount->bind_param(
+        'i',
+        $categoryID
+    );
+} elseif ($keyword !== '') {
+    $stmtCount->bind_param(
+        'ss',
+        $searchKeyword,
+        $searchKeyword
+    );
+}
+
+$stmtCount->execute();
+
+$countResult = $stmtCount->get_result();
+$countRow = $countResult ? $countResult->fetch_assoc() : null;
+
+$totalProducts = $countRow ? (int) $countRow['TotalProducts'] : 0;
+
+if ($countResult instanceof mysqli_result) {
+    $countResult->free();
+}
+$stmtCount->close();
+
+$totalPages = (int) ceil(
+    $totalProducts / $itemsPerPage
+);
+
+if ($totalPages < 1) {
+    $totalPages = 1;
+}
+
+if ($totalPages > 0 && $page > $totalPages) {
+    $page = $totalPages;
+}
+
+$offset = ($page - 1) * $itemsPerPage;
+
+$sqlProducts = "
     SELECT
         p.ProductID,
         p.ProductCode,
@@ -17,20 +138,48 @@ $sql = "
               AND pi.IsPrimary = 1
             LIMIT 1
         ) AS ImageFile
-
-    FROM
-        products p,
-        categories c
-
-    WHERE
-        p.CategoryID = c.CategoryID
-        AND p.IsActive = 1
-
+" . $sqlWhere . "
     ORDER BY
         p.ProductID DESC
+    LIMIT ? OFFSET ?
 ";
 
-$result = $conn->query($sql);
+$stmtProducts = $conn->prepare($sqlProducts);
+
+if ($categoryID > 0 && $keyword !== '') {
+    $stmtProducts->bind_param(
+        'issii',
+        $categoryID,
+        $searchKeyword,
+        $searchKeyword,
+        $itemsPerPage,
+        $offset
+    );
+} elseif ($categoryID > 0) {
+    $stmtProducts->bind_param(
+        'iii',
+        $categoryID,
+        $itemsPerPage,
+        $offset
+    );
+} elseif ($keyword !== '') {
+    $stmtProducts->bind_param(
+        'ssii',
+        $searchKeyword,
+        $searchKeyword,
+        $itemsPerPage,
+        $offset
+    );
+} else {
+    $stmtProducts->bind_param(
+        'ii',
+        $itemsPerPage,
+        $offset
+    );
+}
+
+$stmtProducts->execute();
+$result = $stmtProducts->get_result();
 
 $pageTitle = 'Sản phẩm';
 
@@ -50,7 +199,102 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
     </div>
 
-    <?php if ($result->num_rows > 0): ?>
+    <form
+        method="get"
+        action="/products.php"
+        class="row g-3 mb-4"
+    >
+
+        <div class="col-md-6 col-lg-4">
+
+            <label
+                for="keyword"
+                class="form-label"
+            >
+                Tìm sản phẩm
+            </label>
+
+            <input
+                type="text"
+                name="keyword"
+                id="keyword"
+                class="form-control"
+                value="<?= htmlspecialchars($keyword) ?>"
+                placeholder="Nhập tên hoặc mã sản phẩm"
+            >
+
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+
+            <label
+                for="category"
+                class="form-label"
+            >
+                Danh mục
+            </label>
+
+            <select
+                name="category"
+                id="category"
+                class="form-select"
+            >
+
+                <option value="0">
+                    Tất cả danh mục
+                </option>
+
+                <?php foreach ($categories as $category): ?>
+
+                    <option
+                        value="<?= (int) $category['CategoryID'] ?>"
+                        <?=
+                            $categoryID ===
+                            (int) $category['CategoryID']
+                                ? 'selected'
+                                : ''
+                        ?>
+                    >
+                        <?=
+                            htmlspecialchars(
+                                $category['CategoryName']
+                            )
+                        ?>
+                    </option>
+
+                <?php endforeach; ?>
+
+            </select>
+
+        </div>
+
+        <div class="col-md-auto align-self-end">
+
+            <button
+                type="submit"
+                class="btn btn-primary"
+            >
+                Tìm kiếm
+            </button>
+
+            <a
+                href="/products.php"
+                class="btn btn-outline-secondary"
+            >
+                Xóa bộ lọc
+            </a>
+
+        </div>
+
+    </form>
+
+    <p class="text-muted">
+        Tìm thấy
+        <strong><?= $totalProducts ?></strong>
+        sản phẩm.
+    </p>
+
+    <?php if ($result && $result->num_rows > 0): ?>
 
         <div class="row g-4">
 
@@ -161,10 +405,97 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
         </div>
 
+        <?php if ($totalPages > 1): ?>
+
+            <nav
+                class="mt-5"
+                aria-label="Phân trang sản phẩm"
+            >
+
+                <ul
+                    class="pagination
+                           justify-content-center
+                           flex-wrap"
+                >
+
+                    <?php
+                    $previousQuery = http_build_query([
+                        'keyword'  => $keyword,
+                        'category' => $categoryID,
+                        'page'     => max(1, $page - 1),
+                    ]);
+                    ?>
+
+                    <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
+                        <a
+                            class="page-link"
+                            href="/products.php?<?= htmlspecialchars($previousQuery) ?>"
+                        >
+                            &laquo; Trước
+                        </a>
+                    </li>
+
+                    <?php for (
+                        $pageNumber = 1;
+                        $pageNumber <= $totalPages;
+                        $pageNumber++
+                    ): ?>
+
+                        <?php
+                        $query = http_build_query([
+                            'keyword'  => $keyword,
+                            'category' => $categoryID,
+                            'page'     => $pageNumber,
+                        ]);
+                        ?>
+
+                        <li class="page-item <?= $pageNumber === $page ? 'active' : '' ?>">
+                            <a
+                                class="page-link"
+                                href="/products.php?<?= $query ?>"
+                            >
+                                <?= $pageNumber ?>
+                            </a>
+                        </li>
+
+                    <?php endfor; ?>
+
+                    <?php
+                    $nextQuery = http_build_query([
+                        'keyword'  => $keyword,
+                        'category' => $categoryID,
+                        'page'     => min(
+                            $totalPages,
+                            $page + 1
+                        ),
+                    ]);
+                    ?>
+
+                    <li
+                        class="page-item <?=
+                            $page >= $totalPages
+                                ? 'disabled'
+                                : ''
+                        ?>"
+                    >
+                        <a
+                            class="page-link"
+                            href="/products.php?<?= $nextQuery ?>"
+                        >
+                            Sau &raquo;
+                        </a>
+                    </li>
+
+                </ul>
+
+            </nav>
+
+        <?php endif; ?>
+
     <?php else: ?>
 
         <div class="alert alert-info">
-            Hiện chưa có sản phẩm nào để hiển thị.
+            Không tìm thấy sản phẩm nào phù hợp.
         </div>
 
     <?php endif; ?>
@@ -173,6 +504,9 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
 <?php
 
-$result->free();
+if ($result instanceof mysqli_result) {
+    $result->free();
+}
+$stmtProducts->close();
 
 require_once '/var/www/src/includes/frontend/footer.php';
