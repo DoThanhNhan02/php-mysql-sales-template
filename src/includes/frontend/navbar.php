@@ -1,3 +1,11 @@
+<?php
+
+$cart = $_SESSION['cart'] ?? [];
+$cartCount = is_array($cart)
+    ? array_sum(array_map('intval', $cart))
+    : 0;
+
+?>
 <nav class="navbar navbar-expand-lg bg-dark navbar-dark">
 
     <div class="container">
@@ -20,7 +28,7 @@
             id="frontendNavbar"
         >
 
-            <ul class="navbar-nav">
+            <ul class="navbar-nav me-auto">
 
                 <li class="nav-item">
                     <a class="nav-link" href="/">
@@ -35,6 +43,24 @@
                 </li>
 
             </ul>
+
+            <div class="d-flex gap-2">
+
+                <a
+                    class="btn btn-outline-light btn-sm"
+                    href="/cart.php"
+                >
+                    Giỏ hàng (<?= (int) $cartCount ?>)
+                </a>
+
+                <a
+                    class="btn btn-outline-light btn-sm"
+                    href="/admin/"
+                >
+                    Quản trị
+                </a>
+
+            </div>
 
         </div>
 
