@@ -5,6 +5,9 @@ $cartCount = is_array($cart)
     ? array_sum(array_map('intval', $cart))
     : 0;
 
+$isLoggedIn = isset($_SESSION['customer_id']);
+$customerName = $_SESSION['customer_name'] ?? '';
+
 ?>
 <nav class="navbar navbar-expand-lg bg-dark navbar-dark">
 
@@ -44,7 +47,7 @@ $cartCount = is_array($cart)
 
             </ul>
 
-            <div class="d-flex gap-2">
+            <div class="d-flex align-items-center gap-2">
 
                 <a
                     class="btn btn-outline-light btn-sm"
@@ -52,6 +55,37 @@ $cartCount = is_array($cart)
                 >
                     Giỏ hàng (<?= (int) $cartCount ?>)
                 </a>
+
+                <?php if ($isLoggedIn): ?>
+
+                    <span class="text-light small">
+                        <?= htmlspecialchars($customerName) ?>
+                    </span>
+
+                    <a
+                        class="btn btn-outline-light btn-sm"
+                        href="/logout.php"
+                    >
+                        Đăng xuất
+                    </a>
+
+                <?php else: ?>
+
+                    <a
+                        class="btn btn-outline-light btn-sm"
+                        href="/register.php"
+                    >
+                        Đăng ký
+                    </a>
+
+                    <a
+                        class="btn btn-outline-light btn-sm"
+                        href="/login.php"
+                    >
+                        Đăng nhập
+                    </a>
+
+                <?php endif; ?>
 
                 <a
                     class="btn btn-outline-light btn-sm"
