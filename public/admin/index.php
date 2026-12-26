@@ -5,7 +5,7 @@ require_once '/var/www/src/includes/admin/header.php';
 require_once '/var/www/src/includes/admin/navbar.php';
 ?>
 
-<main class="container py-5">
+<main class="container py-5 flex-grow-1 d-flex flex-column justify-content-center align-items-center text-center">
 
     <h1>Quản trị hệ thống</h1>
 

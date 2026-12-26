@@ -398,19 +398,45 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
             <?php if (!empty($product['Description'])): ?>
 
+                <?php
+                $rawDesc = (string) $product['Description'];
+                $specBlock = '';
+                $descText = $rawDesc;
+
+                if (preg_match('/\[SPEC\](.*?)\[\/SPEC\]/s', $rawDesc, $matches)) {
+                    $specBlock = trim($matches[1]);
+                    $descText = trim(preg_replace('/\[SPEC\].*?\[\/SPEC\]/s', '', $rawDesc));
+                }
+
+                $specLines = [];
+                if ($specBlock !== '') {
+                    foreach (preg_split('/\r\n|\r|\n/', $specBlock) as $line) {
+                        $line = trim($line);
+                        if ($line !== '') {
+                            $specLines[] = $line;
+                        }
+                    }
+                }
+                ?>
+
                 <hr>
 
-                <h5>Mô tả sản phẩm</h5>
+                <?php if ($descText !== ''): ?>
+                    <h5>Mô tả sản phẩm</h5>
+                    <p class="text-muted">
+                        <?= nl2br(htmlspecialchars($descText)) ?>
+                    </p>
+                <?php endif; ?>
 
-                <p>
-                    <?=
-                        nl2br(
-                            htmlspecialchars(
-                                $product['Description']
-                            )
-                        )
-                    ?>
-                </p>
+                <?php if (!empty($specLines)): ?>
+                    <h5 class="mt-3">Cấu hình sản phẩm</h5>
+                    <div
+                        class="border rounded-3 bg-white p-3 text-muted"
+                        style="border-color: #dee2e6 !important;"
+                    >
+                        <?= nl2br(htmlspecialchars(implode("\n", $specLines))) ?>
+                    </div>
+                <?php endif; ?>
 
             <?php endif; ?>
 

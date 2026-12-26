@@ -34,7 +34,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
 
 ?>
 
-<div class="container mt-4">
+<div class="container-fluid px-4 mt-4">
 
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2>Quản lý sản phẩm</h2>
@@ -53,13 +53,13 @@ require_once '/var/www/src/includes/admin/navbar.php';
                     <th>Hình ảnh</th>
                     <th>Mã SP</th>
                     <th>Tên sản phẩm</th>
-                    <th>Danh mục</th>
+                    <th class="text-nowrap">Danh mục</th>
                     <th>Nhà cung cấp</th>
-                    <th>Đơn vị</th>
-                    <th>Giá</th>
-                    <th>Tồn kho</th>
-                    <th>Trạng thái</th>
-                    <th>Thao tác</th>
+                    <th class="text-nowrap">Đơn vị</th>
+                    <th class="text-nowrap">Giá</th>
+                    <th class="text-nowrap">Tồn kho</th>
+                    <th class="text-nowrap">Trạng thái</th>
+                    <th class="text-nowrap">Thao tác</th>
                 </tr>
             </thead>
 
@@ -86,7 +86,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
                         <?php endif; ?>
                     </td>
 
-                    <td><?= htmlspecialchars($product['ProductCode']) ?></td>
+                    <td class="text-nowrap"><?= htmlspecialchars($product['ProductCode']) ?></td>
 
                     <td><?= htmlspecialchars($product['ProductName']) ?></td>
 
@@ -94,9 +94,9 @@ require_once '/var/www/src/includes/admin/navbar.php';
 
                     <td><?= htmlspecialchars($product['SupplierName']) ?></td>
 
-                    <td><?= htmlspecialchars($product['Unit'] ?? '') ?></td>
+                    <td class="text-nowrap"><?= htmlspecialchars($product['Unit'] ?? '') ?></td>
 
-                    <td class="text-end">
+                    <td class="text-end text-nowrap">
                         <?= number_format(
                             (float) $product['Price'],
                             0,
@@ -105,11 +105,11 @@ require_once '/var/www/src/includes/admin/navbar.php';
                         ) ?> đ
                     </td>
 
-                    <td class="text-end">
+                    <td class="text-end text-nowrap">
                         <?= (int) $product['StockQuantity'] ?>
                     </td>
 
-                    <td>
+                    <td class="text-nowrap">
                         <?php if ((int) $product['IsActive'] === 1): ?>
 
                             <span class="badge bg-success">
@@ -125,30 +125,32 @@ require_once '/var/www/src/includes/admin/navbar.php';
                         <?php endif; ?>
                     </td>
 
-                    <td>
-                        <a href="/admin/products/edit.php?id=<?= $product['ProductID'] ?>" class="btn btn-sm btn-warning">
-                            Sửa
-                        </a>
+                    <td class="text-nowrap">
+                        <div class="d-inline-flex align-items-center gap-1">
+                            <a href="/admin/products/edit.php?id=<?= $product['ProductID'] ?>" class="btn btn-sm btn-warning">
+                                Sửa
+                            </a>
 
-                        <form
-                            action="/admin/products/delete.php"
-                            method="post"
-                            class="d-inline"
-                            onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?');"
-                        >
-                            <input
-                                type="hidden"
-                                name="id"
-                                value="<?= $product['ProductID'] ?>"
+                            <form
+                                action="/admin/products/delete.php"
+                                method="post"
+                                class="d-inline m-0"
+                                onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?');"
                             >
+                                <input
+                                    type="hidden"
+                                    name="id"
+                                    value="<?= $product['ProductID'] ?>"
+                                >
 
-                            <button
-                                type="submit"
-                                class="btn btn-sm btn-danger"
-                            >
-                                Xóa
-                            </button>
-                        </form>
+                                <button
+                                    type="submit"
+                                    class="btn btn-sm btn-danger"
+                                >
+                                    Xóa
+                                </button>
+                            </form>
+                        </div>
                     </td>
 
                 </tr>

@@ -264,7 +264,7 @@ require_once '/var/www/src/includes/admin/navbar.php';
     <?php endif; ?>
 
     <!-- FORM CHÍNH: CẬP NHẬT THÔNG TIN SẢN PHẨM & UPLOAD ẢNH MỚI -->
-    <form method="POST" action="" enctype="multipart/form-data">
+    <form id="edit-product-form" method="POST" action="" enctype="multipart/form-data">
 
         <div class="row">
 
@@ -357,6 +357,15 @@ require_once '/var/www/src/includes/admin/navbar.php';
             </div>
 
             <div class="col-12 mb-3">
+                <label class="form-label">Cấu hình sản phẩm (mỗi dòng 1 mục)</label>
+                <textarea
+                    id="spec_input"
+                    class="form-control"
+                    rows="4"
+                ></textarea>
+            </div>
+
+            <div class="col-12 mb-3">
                 <div class="form-check">
                     <input
                         type="checkbox"
@@ -429,6 +438,47 @@ require_once '/var/www/src/includes/admin/navbar.php';
     </div>
 
 </div>
+
+<script>
+(function () {
+    const form = document.getElementById('edit-product-form');
+    const descArea = form ? form.querySelector('textarea[name="description"]') : null;
+    const specArea = document.getElementById('spec_input');
+    if (!form || !descArea || !specArea) return;
+
+    const START_TAG = '[SPEC]';
+    const END_TAG = '[/SPEC]';
+
+    const rawDesc = descArea.value || '';
+    const startIdx = rawDesc.indexOf(START_TAG);
+    const endIdx = rawDesc.indexOf(END_TAG);
+
+    if (startIdx !== -1 && endIdx > startIdx) {
+        const specText = rawDesc.slice(startIdx + START_TAG.length, endIdx).trim();
+        const cleanDesc = (
+            rawDesc.slice(0, startIdx) + rawDesc.slice(endIdx + END_TAG.length)
+        ).trim();
+        descArea.value = cleanDesc;
+        specArea.value = specText;
+    }
+
+    form.addEventListener('submit', function () {
+        const baseDesc = (descArea.value || '').trim();
+        const specText = (specArea.value || '').trim();
+        const cleanBase = baseDesc
+            .replace(/\[SPEC\][\s\S]*?\[\/SPEC\]/g, '')
+            .trim();
+
+        if (specText !== '') {
+            descArea.value = cleanBase
+                ? `${cleanBase}\n${START_TAG}\n${specText}\n${END_TAG}`
+                : `${START_TAG}\n${specText}\n${END_TAG}`;
+        } else {
+            descArea.value = cleanBase;
+        }
+    });
+})();
+</script>
 
 <?php
 

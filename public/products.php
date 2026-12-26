@@ -383,8 +383,7 @@ require_once '/var/www/src/includes/frontend/navbar.php';
                                         0,
                                         ',',
                                         '.'
-                                    )
-                                ?> đ
+                                    ) ?> đ
                             </p>
 
                             <a
@@ -408,88 +407,125 @@ require_once '/var/www/src/includes/frontend/navbar.php';
 
         <?php if ($totalPages > 1): ?>
 
-            <nav
-                class="mt-5"
-                aria-label="Phân trang sản phẩm"
-            >
+            <style>
+                .techstore-pagination-wrap,
+                .techstore-pagination-wrap nav,
+                .techstore-pagination-wrap .pagination {
+                    background: transparent !important;
+                    background-color: transparent !important;
+                    box-shadow: none !important;
+                    border: 0 !important;
+                }
 
-                <ul
-                    class="pagination
-                           justify-content-center
-                           flex-wrap"
-                >
+                .techstore-pagination-wrap .page-link {
+                    background-color: #ffffff !important;
+                    color: #111111 !important;
+                    border-color: #111111 !important;
+                }
 
-                    <?php
-                    $previousQuery = http_build_query([
-                        'keyword'  => $keyword,
-                        'category' => $categoryID,
-                        'page'     => max(1, $page - 1),
-                    ]);
-                    ?>
+                .techstore-pagination-wrap .page-link:hover {
+                    background-color: #e9ecef !important;
+                    color: #111111 !important;
+                    border-color: #111111 !important;
+                }
 
-                    <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
-                        <a
-                            class="page-link"
-                            href="/products.php?<?= htmlspecialchars($previousQuery) ?>"
-                        >
-                            &laquo; Trước
-                        </a>
-                    </li>
+                .techstore-pagination-wrap .page-item.active .page-link,
+                .techstore-pagination-wrap .page-prev-next .page-link,
+                .techstore-pagination-wrap .page-prev-next.disabled .page-link {
+                    background-color: #111111 !important;
+                    color: #ffffff !important;
+                    border-color: #111111 !important;
+                }
 
-                    <?php for (
-                        $pageNumber = 1;
-                        $pageNumber <= $totalPages;
-                        $pageNumber++
-                    ): ?>
+                .techstore-pagination-wrap .page-prev-next .page-link:hover {
+                    background-color: #2b2b2b !important;
+                    color: #ffffff !important;
+                    border-color: #2b2b2b !important;
+                }
+            </style>
+
+            <div class="techstore-pagination-wrap mt-5">
+                <nav aria-label="Phân trang sản phẩm">
+
+                    <ul
+                        class="pagination
+                               justify-content-center
+                               flex-wrap
+                               mb-0"
+                    >
 
                         <?php
-                        $query = http_build_query([
+                        $previousQuery = http_build_query([
                             'keyword'  => $keyword,
                             'category' => $categoryID,
-                            'page'     => $pageNumber,
+                            'page'     => max(1, $page - 1),
                         ]);
                         ?>
 
-                        <li class="page-item <?= $pageNumber === $page ? 'active' : '' ?>">
+                        <li class="page-item page-prev-next <?= $page <= 1 ? 'disabled' : '' ?>">
                             <a
-                                class="page-link"
-                                href="/products.php?<?= $query ?>"
+                                class="page-link bg-dark text-white border-dark"
+                                href="/products.php?<?= htmlspecialchars($previousQuery) ?>"
                             >
-                                <?= $pageNumber ?>
+                                &laquo; Trước
                             </a>
                         </li>
 
-                    <?php endfor; ?>
+                        <?php for (
+                            $pageNumber = 1;
+                            $pageNumber <= $totalPages;
+                            $pageNumber++
+                        ): ?>
 
-                    <?php
-                    $nextQuery = http_build_query([
-                        'keyword'  => $keyword,
-                        'category' => $categoryID,
-                        'page'     => min(
-                            $totalPages,
-                            $page + 1
-                        ),
-                    ]);
-                    ?>
+                            <?php
+                            $query = http_build_query([
+                                'keyword'  => $keyword,
+                                'category' => $categoryID,
+                                'page'     => $pageNumber,
+                            ]);
+                            ?>
 
-                    <li
-                        class="page-item <?=
-                            $page >= $totalPages
-                                ? 'disabled'
-                                : ''
-                        ?>"
-                    >
-                        <a
-                            class="page-link"
-                            href="/products.php?<?= $nextQuery ?>"
+                            <li class="page-item <?= $pageNumber === $page ? 'active' : '' ?>">
+                                <a
+                                    class="page-link"
+                                    href="/products.php?<?= htmlspecialchars($query) ?>"
+                                >
+                                    <?= $pageNumber ?>
+                                </a>
+                            </li>
+
+                        <?php endfor; ?>
+
+                        <?php
+                        $nextQuery = http_build_query([
+                            'keyword'  => $keyword,
+                            'category' => $categoryID,
+                            'page'     => min(
+                                $totalPages,
+                                $page + 1
+                            ),
+                        ]);
+                        ?>
+
+                        <li
+                            class="page-item page-prev-next <?=
+                                $page >= $totalPages
+                                    ? 'disabled'
+                                    : ''
+                            ?>"
                         >
-                            Sau &raquo;
-                        </a>
-                    </li>
+                            <a
+                                class="page-link bg-dark text-white border-dark"
+                                href="/products.php?<?= htmlspecialchars($nextQuery) ?>"
+                            >
+                                Sau &raquo;
+                            </a>
+                        </li>
 
-                </ul>
+                    </ul>
 
-            </nav>
+                </nav>
+            </div>
 
         <?php endif; ?>
 

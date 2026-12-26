@@ -1,7 +1,10 @@
-<footer class="mt-5 p-4 bg-dark text-white text-center">
+<footer
+    class="mt-auto p-4 text-white text-center"
+    style="background: linear-gradient(90deg, #1b7f79 0%, #2a9d8f 100%) !important; color: #ffffff !important;"
+>
 
     <p class="mb-0">
-        Hệ thống quản lý bán hàng
+        Hệ thống bán hàng trực tuyến thiết bị công nghệ
     </p>
 
 </footer>
